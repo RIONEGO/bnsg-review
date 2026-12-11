@@ -45,14 +45,15 @@ section.panel .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
 input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 textarea{min-height:74px;resize:vertical;line-height:1.55}
 input[type=text]:focus,textarea:focus{outline:2px solid var(--point);border-color:transparent}
-.area{display:grid;grid-template-columns:86px 1fr;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.area{display:grid;grid-template-columns:1fr;gap:6px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)}
 .area:first-of-type{border-top:none}
 .area .nm{font-weight:700}
-.area .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.area .nm .no{display:inline-block;width:22px;height:22px;line-height:22px;margin-right:8px;border-radius:50%;background:var(--point);color:#fff;font-size:12.5px;text-align:center;vertical-align:1px}
+.area .nm small{font-weight:400;font-size:13px;color:var(--body);margin-left:8px}
 .area .sc{display:flex;align-items:center;gap:10px}
 .area input[type=range]{flex:1;accent-color:var(--point)}
 .area .val{min-width:42px;text-align:right;font-weight:700;color:var(--point);font-size:18px}
-.area input[type=text]{grid-column:2}
+.area input[type=text]{grid-column:auto}
 .preview{display:flex;justify-content:center;margin:6px 0 0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button,.btn{appearance:none;border:none;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -200,7 +201,7 @@ h4.c{color:var(--contrast)}
 
     <section class="panel">
       <h2>2. 다섯 분야, 올해 점수</h2>
-      <p class="sub">10점 만점으로 올해를 매겨 보세요. 옆 칸에는 그 점수를 준 이유를 한 줄로. 5각형이 바로 그려집니다.</p>
+      <p class="sub">10점 만점으로 올해를 매겨 보세요. 아래 칸에는 그 점수를 준 이유를 한 줄로. 5각형이 바로 그려집니다.</p>
       <div id="areas"></div>
       <div class="preview"><svg id="prevSvg" width="260" height="240" viewBox="0 0 260 240" aria-label="입력한 다섯 분야 점수로 그린 5각형"></svg></div>
       <div class="q"><label><b>⑧</b>내년에 가장 바꾸고 싶은 것 한 가지</label><input type="text" id="f_want" placeholder="예: 운동을 다시 주 3회로"></div>
@@ -251,11 +252,11 @@ h4.c{color:var(--contrast)}
 
 <script>
 const AREAS = [
-  {k:"일", sub:"돈을 버는 활동", ph:"예: 승진했지만 회의에 밀려 집중 시간이 없었다"},
-  {k:"시간", sub:"하루와 한 주의 배치", ph:"예: 야근이 주 2.4회, 아침이 무너졌다"},
-  {k:"투자", sub:"돈이 일하게 하는 규칙", ph:"예: 자동이체는 했지만 연말 몰아서 지출"},
-  {k:"관계", sub:"친구·동료·배울 사람", ph:"예: 좋은 동료를 만났지만 친구 약속은 미뤘다"},
-  {k:"일상", sub:"가족·건강·대화·습관", ph:"예: 하반기 운동 중단, 대화가 줄었다"}
+  {k:"일", sub:"돈을 버는 활동은 만족스러운가요?", ph:"예: 승진했지만 회의에 밀려 집중 시간이 없었다"},
+  {k:"시간", sub:"시간을 대하는 나의 감정은 어떤가요?", ph:"예: 늘 쫓기는 느낌, 주말에도 마음이 바빴다"},
+  {k:"투자", sub:"올해의 투자 성과와 원칙은 잘 지켜졌나요?", ph:"예: 매달 적립은 지켰지만 연말에 몰아 썼다"},
+  {k:"관계", sub:"가족과 친구와 동료의 관계는 어땠나요?", ph:"예: 좋은 동료를 만났지만 친구 약속은 미뤘다"},
+  {k:"일상", sub:"건강, 대화, 습관 등 일상은 안녕하였나요?", ph:"예: 하반기 운동 중단, 잠이 부족했다"}
 ];
 const YEAR = 2026, NEXT = 2027;
 const $ = (id) => document.getElementById(id);
@@ -265,7 +266,7 @@ const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return n
 const areasEl = $("areas");
 AREAS.forEach((a, i) => {
   const d = document.createElement("div"); d.className = "area";
-  d.innerHTML = `<div class="nm">${["③","④","⑤","⑥","⑦"][i]} ${a.k}<small>${a.sub}</small></div>
+  d.innerHTML = `<div class="nm"><b class="no">${i+1}</b>${a.k}<small>${a.sub}</small></div>
     <div class="sc"><input type="range" min="1" max="10" step="1" value="5" id="s_${i}" aria-label="${a.k} 올해 점수"><span class="val" id="v_${i}">5</span></div>
     <input type="text" id="r_${i}" placeholder="${a.ph}">`;
   areasEl.appendChild(d);
@@ -303,7 +304,7 @@ drawPreview();
 // ---------- 질문(프롬프트) ----------
 const v = (id) => ($(id).value||"").trim() || "패스";
 function buildPrompt(){
-  const ar = AREAS.map((a,i)=>`  ${["③","④","⑤","⑥","⑦"][i]} ${a.k} ${$("s_"+i).value}점 — ${($("r_"+i).value||"").trim()||"패스"}`).join("\n");
+  const ar = AREAS.map((a,i)=>`  ${i+1}. ${a.k}(${a.sub}) ${$("s_"+i).value}점 — ${($("r_"+i).value||"").trim()||"패스"}`).join("\n");
   return `당신은 나를 오래 지켜본 코치이자 복기 파트너입니다. 지금은 연말 마침표 워크숍 자리라 몇 분 안에 답을 받아야 합니다. 되묻지 말고, 아래 내 답만으로 ${YEAR}년 복기 결과를 한 번에 써 주세요.
 
 ■ 쓰는 원칙
