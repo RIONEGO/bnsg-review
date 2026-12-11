@@ -131,6 +131,7 @@ h4.c{color:var(--contrast)}
 .promise{margin-top:16px;padding:16px 20px 18px;border-top:3px solid var(--point);border-bottom:1px solid var(--point);background:var(--point-soft);text-align:center;break-inside:avoid}
 .promise .ph{font-size:12.5px;font-weight:700;color:var(--point);letter-spacing:.06em}
 .promise .pt{font-size:20px;font-weight:700;color:var(--ink);line-height:1.5;margin-top:8px;word-break:keep-all;text-wrap:balance}
+.fillin{display:inline-block;width:9em;border-bottom:1px solid var(--tick);height:1em;vertical-align:baseline;margin:0 3px}
 .promise .pline{display:inline-block;width:78%;height:26px;border-bottom:1.5px solid var(--tick)}
 .sh-foot{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
 .cardwrap{display:flex;justify-content:center;margin:12px 0}
@@ -144,7 +145,7 @@ h4.c{color:var(--contrast)}
   .noprint{display:none!important}
   #sheet{display:block!important}
   .sheet{border:none;margin:0;padding:0}
-  .sh-grid{grid-template-columns:72mm 1fr;gap:14px}
+  .sh-grid{grid-template-columns:66mm 1fr;gap:14px}
   .sheet{font-size:10.5px}
   .sec{margin-top:8px}
   .sec h4{font-size:12px;margin-bottom:3px;padding-bottom:2px}
@@ -156,7 +157,11 @@ h4.c{color:var(--contrast)}
   .bars .row{margin:7px 0;font-size:11.5px}
   .tags span{font-size:11px;padding:2px 8px}
   .sh-foot{margin-top:10px}
-  .pb{break-before:page}
+  .two .sec{break-inside:auto}
+  .it,.dr,.verdict,.s6,.s7,.s8{break-inside:avoid}
+  .sec h4{break-after:avoid}
+  .promise{break-inside:avoid}
+  .sh-foot{break-inside:avoid;break-before:avoid}
   .mt,.mline,.sa,.it-d,.it-a,.dr .no,.dr .yes{font-size:10.5px}
   .it-t{font-size:11px}
   .verdict .vt{font-size:12px}
@@ -391,8 +396,9 @@ $("copyPrompt").onclick = async ()=>{ const ok=await copy(buildPrompt()); toast(
 const clean = (s)=> s.replace(/\*\*/g,"").replace(/^#{1,6}\s+/gm,"").replace(/^\s*[-*•]\s+/gm,"").replace(/\r/g,"").trim();
 const linesOf = (s)=> (s||"").split("\n").map(x=>x.trim().replace(/^\d{1,2}[.)](?!\d)\s*/,"")).filter(Boolean);
 function prefixed(lines, key){ const re = new RegExp("^" + key + "\\s*[·:：]\\s*"); return lines.filter(l=>re.test(l)).map(l=>l.replace(re,"").trim()); }
-function pairs(lines, headRe){ const out=[]; lines.forEach(l=>{ if (/^(→|->)/.test(l)) { if (out.length) out[out.length-1].act = l.replace(/^(→|->)\s*/,"").replace(/^(\d{4}\s*에도|다음엔|다음에는|대신)\s*[:：]?\s*/,""); }
-  else { let m = l.replace(/^(?:[✕×]\s*|❌\s*|[xX]\s+)/,""); let act; const sp = m.split(/\s+(?:→|->)\s*/); if (sp.length>1){ m = sp[0]; act = sp.slice(1).join(" → ").replace(/^(\d{4}\s*에도|다음엔|다음에는|대신)\s*[:：]?\s*/,""); } const k = m.split(/\s+—\s+|\s+-\s+/); out.push({ t: k[0], d: k.slice(1).join(" — "), act }); } }); return out; }
+function pairs(lines, headRe){ const out=[]; lines.forEach(l=>{ if (/^(→|->)/.test(l)) { if (out.length) out[out.length-1].act = l.replace(/^(→|->)\s*/,"").replace(/^(\d{4}\s*에도|다음엔|다음에는|다음에 같은 순간이 오면(?:\s*할 행동)?|대신)\s*[:：]?\s*/,""); }
+  else { let m = l.replace(/^(?:[✕×]\s*|❌\s*|[xX]\s+)/,""); let act; const sp = m.split(/\s+(?:→|->)\s*/); if (sp.length>1){ m = sp[0]; act = sp.slice(1).join(" → ").replace(/^(\d{4}\s*에도|다음엔|다음에는|대신)\s*[:：]?\s*/,""); } const k = m.split(/\s+—\s+|\s+-\s+/); out.push({ t: k[0], d: k.slice(1).join(" — "), act }); } }); const bare=(x)=>(x||"").replace(/\[[^\]]*\]/g,"").replace(/\((반복|작년 실수|그만둘 것)\)/g,"").trim(); const blank=(x)=>/^\(?빈칸\)?$/.test(bare(x));
+  return out.filter(x=>!blank(x.t) && !(x.d && blank(x.d))).map(x=>({ ...x, act: (x.act && !blank(x.act)) ? x.act.replace(/^(\d{4}\s*에도|다음엔|다음에는|다음에 같은 순간이 오면(?:\s*할 행동)?|대신)\s*[:：]?\s*/,"") : undefined })); }
 function parse(ans){
   const txt = clean(ans||"");
   const out = { sec:{} };
@@ -414,12 +420,12 @@ function parse(ans){
   out.good = pairs(linesOf(out.sec[4])).slice(0,3);
   out.regret = pairs(linesOf(out.sec[5])).slice(0,3);
   out.dont = pairs(linesOf(out.sec[6])).slice(0,3);
-  out.goals = linesOf(out.sec[7]);
+  out.goals = linesOf(out.sec[7]).map(l=>l.replace(/^목표\s*[·:：]\s*/,""));
   out.rules = linesOf(out.sec[8]);
   const l9 = linesOf(out.sec[9]);
   out.verdict = prefixed(l9,"총평").join(" "); out.advice = prefixed(l9,"조언"); out.theme = prefixed(l9,"주제")[0]||""; out.motto = prefixed(l9,"한 문장")[0]||"";
   out.ask = linesOf(out.sec[10]);
-  const l11 = linesOf(out.sec[11]); out.promise = prefixed(l11,"약속")[0] || l11[0] || out.motto || out.advice[0] || "";
+  const l11 = linesOf(out.sec[11]); out.promise = (prefixed(l11,"약속")[0] || l11[0] || out.motto || out.advice[0] || "").trim().replace(/^["“”']+|["“”']+$/g,""); if (out.promise && !/[.!?…]$/.test(out.promise)) out.promise += ".";
   return out;
 }
 const esc = (s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -435,8 +441,9 @@ function makeSheet(){
   const bars = AREAS.map((a,i)=>`<div class="row"><span>${a.k}</span><div class="track"><div class="now" style="width:${now[i]*10}%"></div>${goal?`<div class="goal" style="left:calc(${goal[i]*10}% - 2px)"></div>`:""}</div><span class="num">${now[i]}${goal?` <span>→ ${goal[i]}</span>`:""}</span></div>`).join("");
   const M = P.mirror;
   const mcard = (h, t, cls) => `<div class="mc ${cls}"><div class="mh">${h}</div><div class="mt">${t?decorate(t):'<span class="blank">(빈칸)</span>'}</div></div>`;
-  const goalsHTML = P.goals.map(l=> /^3\.31/.test(l) ? `<div class="ms">${decorate(l)}</div>` : `<div class="li">· ${decorate(l)}</div>`).join("");
-  const rulesHTML = P.rules.map(l=>`<div class="li">· ${decorate(l)}</div>`).join("");
+  const fill = (h)=> h.replace(/\(빈칸\)/g,'<span class="fillin"></span>');
+  const goalsHTML = P.goals.map(l=> /^3\.31/.test(l) ? `<div class="ms">${fill(decorate(l))}</div>` : `<div class="li">· ${fill(decorate(l))}</div>`).join("");
+  const rulesHTML = P.rules.map(l=>`<div class="li">· ${fill(decorate(l))}</div>`).join("");
   const has = ans.trim().length>0;
   const SECN = {1:"올해의 한 문장",2:"다섯 분야 지도",3:"거울 복기",4:"내가 잘 해온 것",5:"부족하거나 후회되는 부분",6:"이건 절대 하지 마세요",7:"목표 3",8:"원칙 10",9:"총평과 조언",10:"함께 나눌 질문",11:"스스로에게 하는 약속"};
   const miss = Object.keys(SECN).filter(n=>!P.sec[n]);
@@ -475,8 +482,8 @@ function makeSheet(){
     </div>`:`<div class="sec"><div class="bd" style="color:#6B6365">AI 답변을 붙여넣지 않아 입력한 점수만으로 만든 결과입니다.</div></div>`}
   </div>
 
-  ${has?`<div class="pg pb">
-    <div class="sec">${H(6,"이건 절대 하지 마세요")}
+  ${has?`<div class="pg">
+    <div class="sec s6">${H(6,"이건 절대 하지 마세요")}
       <div class="dont">${P.dont.map(x=>`<div class="dr"><div class="no"><span class="x">✕</span><div><b>${decorate(x.t)}</b>${x.d?`<div class="why">${decorate(x.d)}</div>`:""}</div></div><div class="yes"><span class="ar">→</span><div><span class="lb">대신</span> ${decorate(x.act||"")}</div></div></div>`).join("")}</div>
     </div>
 
