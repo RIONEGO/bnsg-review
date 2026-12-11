@@ -131,6 +131,7 @@ h4.c{color:var(--contrast)}
 .promise{margin-top:16px;padding:16px 20px 18px;border-top:3px solid var(--point);border-bottom:1px solid var(--point);background:var(--point-soft);text-align:center;break-inside:avoid}
 .promise .ph{font-size:12.5px;font-weight:700;color:var(--point);letter-spacing:.06em}
 .promise .pt{font-size:20px;font-weight:700;color:var(--ink);line-height:1.5;margin-top:8px;word-break:keep-all;text-wrap:balance}
+.fillnote{font-size:11px;color:var(--muted);margin-top:4px}
 .fillin{display:inline-block;width:9em;border-bottom:1px solid var(--tick);height:1em;vertical-align:baseline;margin:0 3px}
 .promise .pline{display:inline-block;width:78%;height:26px;border-bottom:1.5px solid var(--tick)}
 .sh-foot{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
@@ -304,9 +305,11 @@ function buildPrompt(){
 
 ■ 쓰는 원칙
 - 내가 쓴 일과 표현에서만 씁니다. 내가 말하지 않은 사실·수치·사람은 지어내지 않고, 근거가 부족한 자리는 "(빈칸)"으로 둡니다.
+- "패스"로 둔 칸과 이유가 "패스"인 분야 점수는 해석의 근거로 쓰지 않습니다. 패스했다는 사실이나 점수가 서로 같다는 점을 평가하거나 지적하지 않습니다. 근거가 모자라면 개수를 억지로 채우지 않습니다.
+- 같은 문장을 여러 항목에 그대로 반복하지 않습니다. 같은 일을 다시 다룰 때는 항목마다 다른 각도(장면·이유·다음 행동)로 씁니다.
 - 칭찬만 하지 말고, 내년에 손해가 될 약점도 솔직하게 씁니다. 다만 평가하거나 훈계하지 않습니다.
 - "꾸준히" "긍정적으로" 같은 누구에게나 맞는 말, 상품·종목 추천은 넣지 않습니다.
-- 단정하지 말고 "~한 경향이 있습니다"처럼 씁니다. 해석 끝에는 근거가 된 내 답 번호를 [③] [분야:일]처럼 붙입니다.
+- 단정하지 말고 "~한 경향이 있습니다"처럼 씁니다. 해석 끝에는 근거가 된 내 답 번호를 [③] [분야:일]처럼 붙입니다. 09·10·11에는 번호를 붙이지 않습니다.
 - 올해 애쓴 일과 내년에 덜어낼 일에 같은 무게를 둡니다.
 - 아래 출력 형식의 머리글(■ 01 ~ ■ 11)과 줄 앞의 표시(지도:, 내가 본 나 ·, →, ✕, 총평 ·, 약속 · 등)를 글자 그대로 지킵니다. 결과지 프로그램이 이 표시로 읽습니다. 표·굵은 글씨·이모지는 쓰지 않습니다.
 
@@ -346,12 +349,12 @@ ${ar}
 ■ 04 내가 잘 해온 것
 3개. 각 항목은 두 줄입니다.
 (이름 붙인 강점) — (무엇을 어떻게 해냈는지 한 줄, 근거)
-→ ${NEXT}에도 이어갈 방법 한 줄
+→ (${NEXT}에도 이어갈 방법 한 줄)
 
 ■ 05 내가 생각해도 부족하거나 후회되는 부분
 3개. 각 항목은 두 줄입니다. 반복된 일이면 끝에 (반복)을 붙입니다.
 (이름 붙인 부족·후회) — (어떤 장면에서 드러났는지 한 줄, 근거)
-→ 다음에 같은 순간이 오면 할 행동 한 줄
+→ (다음에 같은 순간이 오면 할 행동 한 줄)
 
 ■ 06 이건 절대 하지 마세요
 ${NEXT}년에 하지 말아야 할 행동 3개. 각 항목은 두 줄입니다.
@@ -359,10 +362,12 @@ ${NEXT}년에 하지 말아야 할 행동 3개. 각 항목은 두 줄입니다.
 → 대신: (그 순간에 할 행동이나 할 말)
 
 ■ 07 ${NEXT} 목표 3
-"목표 · 지금 값 → ${NEXT}년 말 값" 형식으로 3개 이내. 각 목표 바로 아래 줄에 "3.31 ○ · 6.30 ○ · 9.30 ○" 기준값.
+3개 이내. 각 목표는 두 줄이고, 둘째 줄에는 그 목표의 기준값만 씁니다. 분야 점수나 만족도는 목표로 쓰지 않고, ⑥의 숫자나 내 답에 나온 행동을 셀 수 있는 값(횟수·시간·기한)으로 씁니다.
+(무엇을) · (지금 값) → (${NEXT}년 말 값)
+3.31 ○ · 6.30 ○ · 9.30 ○
 
 ■ 08 ${NEXT} 나의 원칙 10
-다섯 분야마다 2개씩 모두 10줄, 줄마다 "일 · 원칙". 한 줄에 행동 하나, 35자 이내, 숫자·빈도·시한을 넣습니다. 분야마다 하나는 끝에 (작년 실수), 하나는 (그만둘 것). 06과 같은 내용은 쓰지 않습니다.
+다섯 분야마다 2개씩 모두 10줄, 줄마다 "일 · 원칙". 한 줄에 행동 하나, 35자 이내로 숫자·빈도·시한을 넣되 소리 내어 읽기 자연스러운 "~한다" 문장으로 씁니다. 분야마다 한 줄은 올해의 실수를 고치는 새 행동으로 쓰고 끝에 (작년 실수), 다른 한 줄은 그만둘 행동을 "~을 멈춘다"나 "~하지 않는다"로 쓰고 끝에 (그만둘 것)을 붙입니다. 근거는 그 분야의 점수 이유와, 내 답 ②~⑨ 가운데 그 분야에 닿는 내용입니다. 다른 항목에서 다룬 일도 원칙으로 다시 써도 되지만 06의 문장을 그대로 옮기지는 않습니다. 점수 이유가 "패스"이고 다른 답에도 닿는 내용이 없는 분야만 지어내지 말고 "투자 · (빈칸)"처럼 둡니다.
 
 ■ 09 ${YEAR}년 총평과 ${NEXT}년 조언
 총평 · (${YEAR}년 전체를 따뜻하지만 정직하게 평가하는 3~4문장 한 문단)
@@ -488,7 +493,7 @@ function makeSheet(){
     </div>
 
     <div class="sec s7">${H(7, NEXT+" 목표 3")}<div class="bd">${goalsHTML}</div></div>
-    <div class="sec s8">${H(8, NEXT+" 나의 원칙 10")}<div class="bd">${rulesHTML}</div></div>
+    <div class="sec s8">${H(8, NEXT+" 나의 원칙 10")}<div class="bd">${rulesHTML}</div>${P.rules.some(l=>/\(빈칸\)/.test(l))?`<div class="fillnote">밑줄은 근거가 될 답이 없던 자리입니다. 직접 적어 보세요.</div>`:""}</div>
     <div class="verdict">
       <div class="vh">09 · ${YEAR}년 총평과 ${NEXT}년 조언</div>
       ${P.verdict?`<p class="vt">${decorate(P.verdict)}</p>`:""}
