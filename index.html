@@ -175,7 +175,7 @@ h4.c{color:var(--contrast)}
     </header>
     <p class="intro">달력과 사진첩을 옆에 두고, 생각나는 대로 짧게 적어 주세요. 답을 AI에 보내면 <b>올해의 한 문장</b>, <b>다섯 분야 5각형 지도</b>, <b>거울 복기</b>, <b>잘 해온 것과 후회되는 것</b>, <b>절대 하지 말 것</b>, <b>총평과 2027 조언</b>이 담긴 결과지가 만들어집니다.</p>
     <div class="notice"><b>입력 전 확인</b> · 회사명·실명·금액은 빼고 적어 주세요. 모르는 칸은 "패스", 숫자는 대략이어도 됩니다. 적는 동안에는 이 기기의 브라우저에만 저장됩니다. AI에 보내면 그 내용이 선택한 AI 서비스(Claude·ChatGPT)로 전달됩니다.</div>
-    <div class="steps"><span class="on" id="st1">1 적기 · 8분</span><span id="st2">2 AI 보내기</span><span id="st3">3 결과지 · 5각형</span><span id="st4">4 나누기</span></div>
+    <div class="steps"><span class="on" id="st1">1 적기 · 10분</span><span id="st2">2 AI 보내기</span><span id="st3">3 결과지 · 5각형</span><span id="st4">4 나누기</span></div>
 
     <section class="panel">
       <h2>1. 나의 2026년 적기</h2>
@@ -187,7 +187,6 @@ h4.c{color:var(--contrast)}
       <div class="q"><label><b>⑤</b>다시 그날로 간다면 다르게 할 일 2~3개</label><div class="hint">작년에도 비슷했던 일이면 끝에 (반복)이라고 적어 주세요.</div><textarea id="f_redo" placeholder="예: 끝내지 않은 일 위에 새 프로젝트를 받았다 (반복) / 남편과 대화가 업무 보고처럼 됐다"></textarea></div>
       <div class="q"><label><b>⑥</b>올해를 숫자로 2~3개</label><div class="hint">저축률, 평균 수면, 운동한 주, 가족과 먹은 저녁, 읽은 책 등.</div><input type="text" id="f_num" placeholder="예: 저축률 18% · 평균 수면 6.1시간 · 운동 21주"></div>
       <div class="q"><label><b>⑦</b>올해를 한 문장으로</label><input type="text" id="f_line" placeholder="예: 승진은 했지만 몸과 대화를 뒤로 미룬 해"></div>
-      <div class="q"><label><b>⑨</b>가까운 사람이 본 올해의 나 <span style="font-weight:400;color:var(--muted)">(선택)</span></label><div class="hint">가족·동료가 올해 나에게 한 말이나, 그 사람이라면 뭐라고 할지. 거울 복기에 쓰입니다.</div><input type="text" id="f_other" placeholder="예: 남편 — 회사에선 리더인데 집에선 늘 피곤한 사람"></div>
     </section>
 
     <section class="panel">
@@ -196,6 +195,7 @@ h4.c{color:var(--contrast)}
       <div id="areas"></div>
       <div class="preview"><svg id="prevSvg" width="260" height="240" viewBox="0 0 260 240" aria-label="입력한 다섯 분야 점수로 그린 5각형"></svg></div>
       <div class="q"><label><b>⑧</b>내년에 가장 바꾸고 싶은 것 한 가지</label><input type="text" id="f_want" placeholder="예: 운동을 다시 주 3회로"></div>
+      <div class="q"><label><b>⑨</b>가까운 사람이 본 올해의 나 <span style="font-weight:400;color:var(--muted)">(선택)</span></label><div class="hint">가족·동료가 올해 나에게 한 말이나, 그 사람이라면 뭐라고 할지. 거울 복기에 쓰입니다.</div><input type="text" id="f_other" placeholder="예: 남편 — 회사에선 리더인데 집에선 늘 피곤한 사람"></div>
     </section>
 
     <section class="panel">
